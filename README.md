@@ -41,9 +41,9 @@ chmod +x run.sh service.sh
 
 | 名称 | ID | 端口 | 服务脚本 |
 |------|-----|------|----------|
-| Notes | `notes_browser` | 8766 | `../notes_browser/service.sh` |
-| TransHub | `transfer_hub` | 8765 | `../transfer_hub/service.sh` |
-| LocalWebui | `webui` | 13000 | `../webui/service.sh`（Docker） |
+| Notes | `notes_browser` | 12001 | `../notes_browser/service.sh` |
+| TransHub | `transfer_hub` | 12002 | `../transfer_hub/service.sh` |
+| LocalWebui | `webui` | 12003 | `../webui/service.sh`（Docker） |
 
 ## 状态灯
 

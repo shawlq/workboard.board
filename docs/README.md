@@ -76,10 +76,10 @@ Docker 类参考：
 
 | 服务 | 端口 |
 |------|------|
-| Transfer Hub | 8765 |
-| Notes Browser | 8766 |
 | Work Board | 12000 |
-| LocalWebui | 13000 |
+| Notes Browser | 12001 |
+| Transfer Hub | 12002 |
+| LocalWebui | 12003 |
 
 #### 1.3 路径与目录布局（建议）
 
@@ -121,7 +121,7 @@ Docker 类参考：
       "id": "my_app",
       "name": "MyApp",
       "icon": "my_app",
-      "port": 8768,
+      "port": 12004,
       "cwd": "../my_app",
       "service_script": "./service.sh",
       "health_path": "/"
@@ -165,7 +165,7 @@ Docker 类参考：
 
 ### 4. 端到端添加步骤（复制即用）
 
-以新应用 `demo`、端口 `8768` 为例：
+以新应用 `demo`、端口 `12004` 为例：
 
 ```bash
 # 1) 准备子应用目录与 service.sh（可从 notes_browser 复制后改 NAME/PORT）
@@ -175,7 +175,7 @@ chmod +x ~/workdir/workboard/demo/service.sh
 ~/workdir/workboard/demo/service.sh status   # 期望 stopped, exit 1
 ~/workdir/workboard/demo/service.sh start
 ~/workdir/workboard/demo/service.sh status   # 期望 running, exit 0
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8768/
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:12004/
 
 # 2) 图标
 # 写入 ~/workdir/workboard/board/static/icons/demo.svg
@@ -219,6 +219,6 @@ curl -s http://127.0.0.1:12000/api/apps/demo/status
 
 | name | id | port | cwd | 备注 |
 |------|-----|------|-----|------|
-| Notes | `notes_browser` | 8766 | `../notes_browser` | FastAPI 本地进程 |
-| TransHub | `transfer_hub` | 8765 | `../transfer_hub` | FastAPI 本地进程 |
-| LocalWebui | `webui` | 13000 | `../webui` | Docker `open-webui` |
+| Notes | `notes_browser` | 12001 | `../notes_browser` | FastAPI 本地进程 |
+| TransHub | `transfer_hub` | 12002 | `../transfer_hub` | FastAPI 本地进程 |
+| LocalWebui | `webui` | 12003 | `../webui` | Docker `open-webui` |

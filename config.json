@@ -6,7 +6,7 @@
       "id": "notes_browser",
       "name": "Notes",
       "icon": "notes",
-      "port": 8766,
+      "port": 12001,
       "cwd": "../notes_browser",
       "service_script": "./service.sh",
       "health_path": "/"
@@ -15,7 +15,7 @@
       "id": "transfer_hub",
       "name": "TransHub",
       "icon": "transhub",
-      "port": 8765,
+      "port": 12002,
       "cwd": "../transfer_hub",
       "service_script": "./service.sh",
       "health_path": "/"
@@ -24,7 +24,7 @@
       "id": "webui",
       "name": "LocalWebui",
       "icon": "webui",
-      "port": 13000,
+      "port": 12003,
       "cwd": "../webui",
       "service_script": "./service.sh",
       "health_path": "/"
