@@ -28,11 +28,21 @@
       "cwd": "../webui",
       "service_script": "./service.sh",
       "health_path": "/"
+    },
+    {
+      "id": "shell_window",
+      "name": "Shell",
+      "icon": "shell",
+      "port": 12004,
+      "cwd": "../shell_window",
+      "service_script": "./service.sh",
+      "health_path": "/"
     }
   ],
   "order": [
     "notes_browser",
     "transfer_hub",
-    "webui"
+    "webui",
+    "shell_window"
   ]
 }
