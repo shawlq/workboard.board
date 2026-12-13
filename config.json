@@ -37,12 +37,22 @@
       "cwd": "../shell_window",
       "service_script": "./service.sh",
       "health_path": "/"
+    },
+    {
+      "id": "macc",
+      "name": "MACC",
+      "icon": "macc",
+      "port": 12005,
+      "cwd": "../laboratory/macc",
+      "service_script": "./service.sh",
+      "health_path": "/"
     }
   ],
   "order": [
     "notes_browser",
     "transfer_hub",
     "webui",
-    "shell_window"
+    "shell_window",
+    "macc"
   ]
 }

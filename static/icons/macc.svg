@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#2A5F7A" stroke="#1C4256" stroke-width="2"/>
+  <!-- cluster nodes -->
+  <circle cx="20" cy="22" r="5.5" fill="#7DD3C0" stroke="#4BA896" stroke-width="1.5"/>
+  <circle cx="44" cy="22" r="5.5" fill="#7DD3C0" stroke="#4BA896" stroke-width="1.5"/>
+  <circle cx="32" cy="42" r="6.5" fill="#F0C14B" stroke="#C89420" stroke-width="1.5"/>
+  <!-- links -->
+  <path d="M24.5 26.5 L29.5 37" stroke="#A8D8EA" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M39.5 26.5 L34.5 37" stroke="#A8D8EA" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M25.5 22 H38.5" stroke="#A8D8EA" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- center pulse -->
+  <circle cx="32" cy="42" r="2.2" fill="#1C4256"/>
+</svg>
