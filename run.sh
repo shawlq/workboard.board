@@ -14,7 +14,7 @@ source .venv/bin/activate
 HOST=$(python3 -c "import json; print(json.load(open('config.json')).get('host','0.0.0.0'))")
 PORT=$(python3 -c "import json; print(json.load(open('config.json')).get('port',12000))")
 
-echo "Work Board"
+echo "Home Board"
 echo "  listen: http://${HOST}:${PORT}"
 python3 - <<'PY'
 import json, socket

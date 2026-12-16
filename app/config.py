@@ -30,6 +30,12 @@ class Settings:
     apps: list[AppDef] = field(default_factory=list)
     order: list[str] = field(default_factory=list)
     apps_by_id: dict[str, AppDef] = field(default_factory=dict)
+    models: list[AppDef] = field(default_factory=list)
+    models_order: list[str] = field(default_factory=list)
+    models_by_id: dict[str, AppDef] = field(default_factory=dict)
+
+    def resolve(self, item_id: str) -> AppDef | None:
+        return self.apps_by_id.get(item_id) or self.models_by_id.get(item_id)
 
 
 def _resolve(path_str: str, base: Path = ROOT) -> Path:
@@ -57,19 +63,32 @@ def _parse_apps(raw_apps: list[dict[str, Any]]) -> list[AppDef]:
     return apps
 
 
+def _normalize_order(raw_order: list[Any], known: dict[str, AppDef]) -> list[str]:
+    order = [x for x in raw_order if x in known]
+    for item_id in known:
+        if item_id not in order:
+            order.append(item_id)
+    return order
+
+
 def _build_settings(raw: dict[str, Any]) -> Settings:
     apps = _parse_apps(list(raw.get("apps") or []))
-    by_id = {a.id: a for a in apps}
-    order = [x for x in list(raw.get("order") or []) if x in by_id]
-    for a in apps:
-        if a.id not in order:
-            order.append(a.id)
+    apps_by_id = {a.id: a for a in apps}
+    order = _normalize_order(list(raw.get("order") or []), apps_by_id)
+
+    models = _parse_apps(list(raw.get("models") or []))
+    models_by_id = {m.id: m for m in models}
+    models_order = _normalize_order(list(raw.get("models_order") or []), models_by_id)
+
     return Settings(
         host=str(raw.get("host", "0.0.0.0")),
         port=int(raw.get("port", 12000)),
         apps=apps,
         order=order,
-        apps_by_id=by_id,
+        apps_by_id=apps_by_id,
+        models=models,
+        models_order=models_order,
+        models_by_id=models_by_id,
     )
 
 
@@ -81,16 +100,22 @@ def load_settings() -> Settings:
     return _build_settings(load_raw())
 
 
-def save_order(new_order: list[str]) -> Settings:
+def save_order(
+    new_order: list[str] | None = None,
+    new_models_order: list[str] | None = None,
+) -> Settings:
     with _lock:
         raw = load_raw()
         apps = _parse_apps(list(raw.get("apps") or []))
-        known = {a.id for a in apps}
-        cleaned = [x for x in new_order if x in known]
-        for a in apps:
-            if a.id not in cleaned:
-                cleaned.append(a.id)
-        raw["order"] = cleaned
+        apps_known = {a.id: a for a in apps}
+        models = _parse_apps(list(raw.get("models") or []))
+        models_known = {m.id: m for m in models}
+
+        if new_order is not None:
+            raw["order"] = _normalize_order(list(new_order), apps_known)
+        if new_models_order is not None:
+            raw["models_order"] = _normalize_order(list(new_models_order), models_known)
+
         CONFIG_PATH.write_text(
             json.dumps(raw, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",

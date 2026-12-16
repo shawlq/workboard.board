@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Work Board</title>
+  <title>Home Board</title>
   <meta name="theme-color" content="#0e151c" />
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32" />
@@ -21,7 +21,10 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"></span>
-      <h1>Work Board</h1>
+      <div class="brand-text">
+        <h1>Home Board</h1>
+        <p class="brand-sub">PERSONAL DASHBOARD</p>
+      </div>
     </div>
     <button type="button" class="btn-icon" id="btn-settings" title="设置" aria-label="设置">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -32,8 +35,17 @@
   </header>
 
   <main class="board">
-    <p class="lead">子应用面板 · 点击图标管理服务</p>
-    <div class="app-grid" id="app-grid" role="list"></div>
+    <section class="panel" aria-labelledby="apps-heading">
+      <h2 class="panel-title" id="apps-heading">Applications</h2>
+      <p class="lead">子应用面板 · 点击图标管理服务</p>
+      <div class="app-grid" id="app-grid" role="list"></div>
+    </section>
+
+    <section class="panel panel-models" aria-labelledby="models-heading">
+      <h2 class="panel-title" id="models-heading">AI Models</h2>
+      <p class="lead">模型服务 · 启动 / 停止</p>
+      <div class="app-grid" id="model-grid" role="list"></div>
+    </section>
   </main>
 
   <!-- App action dropdown (anchored below tile) -->
@@ -57,9 +69,12 @@
   <div class="modal-backdrop" id="settings-modal" hidden>
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <button type="button" class="modal-close" data-close="settings-modal" aria-label="关闭">×</button>
-      <h2 id="settings-title">设置 · 应用顺序</h2>
-      <p class="modal-hint">上下调整顺序，每行最多显示 5 个应用。</p>
+      <h2 id="settings-title">设置 · 显示顺序</h2>
+      <p class="modal-hint">上下调整顺序，每行最多显示 5 个。</p>
+      <h3 class="order-section-title">Applications</h3>
       <ul class="order-list" id="order-list"></ul>
+      <h3 class="order-section-title">AI Models</h3>
+      <ul class="order-list" id="models-order-list"></ul>
       <div class="modal-footer">
         <button type="button" class="action primary" id="btn-save-order">保存</button>
       </div>

@@ -1,17 +1,19 @@
-# Work Board 文档
+# Home Board 文档
 
-本文档说明如何向 Work Board 注册新的子应用，供人工与 AI Agent 快速接入。
+本文档说明如何向 Home Board（PERSONAL DASHBOARD）注册 **Applications** 子应用与 **AI Models**，供人工与 AI Agent 快速接入。
 
 相关路径：
 
 | 路径 | 用途 |
 |------|------|
-| [`../config.json`](../config.json) | 子应用注册表与显示顺序 |
-| [`../static/icons/`](../static/icons/) | 子应用 SVG 图标 |
+| [`../config.json`](../config.json) | `apps` / `models` 注册表与显示顺序 |
+| [`../static/icons/`](../static/icons/) | SVG 图标 |
 | [`../app/services.py`](../app/services.py) | 调用 `service.sh` 与 HTTP 探活 |
-| `~/workdir/workboard/<app>/` | 建议的子应用落盘目录（与 `notes_browser` 等同级） |
+| `~/workdir/workboard/<app>/` | 子应用落盘目录 |
+| `~/workdir/workboard/models/<name>/` | 模型目录（`service.sh` + `start.sh` 等） |
+| `~/workdir/workboard/models/comm/` | 模型公共脚本（`lib.sh`、mode 切换等） |
 
-Work Board 自身监听 **12000**，不代理子应用流量，只负责管控与跳转。
+Home Board 自身监听 **12000**，不代理子应用 / 模型流量，只负责管控与跳转。上半区 Applications、下半区 AI Models。
 
 ---
 
@@ -23,7 +25,9 @@ Work Board 自身监听 **12000**，不代理子应用流量，只负责管控�
 2. 子应用有固定 **HTTP 端口**，本机 `127.0.0.1:<port><health_path>` 可探活。
 3. 在 `board/config.json` 的 `apps` 中新增一条注册项，并把 `id` 追加到 `order`。
 4. 在 `board/static/icons/` 放置 `{icon}.svg`，与配置里的 `icon` 字段一致。
-5. 执行 `chmod +x` 服务脚本；用 `./service.sh status|start|stop` 自测；刷新 Work Board 页面确认状态灯。
+5. 执行 `chmod +x` 服务脚本；用 `./service.sh status|start|stop` 自测；刷新 Home Board 页面确认状态灯。
+
+**添加模型**：同样契约，但注册到 `models` + `models_order`，目录建议放在 `~/workdir/workboard/models/<name>/`。
 
 **通常不必改** Python / 前端代码：注册表驱动即可。
 
@@ -31,7 +35,7 @@ Work Board 自身监听 **12000**，不代理子应用流量，只负责管控�
 
 ### 1. 子应用依赖要求
 
-Work Board 对子应用的唯一硬约定是：**在指定工作目录执行服务脚本**。
+Home Board 对子应用 / 模型的唯一硬约定是：**在指定工作目录执行服务脚本**。
 
 #### 1.1 `service.sh` 契约（必须）
 
@@ -54,6 +58,7 @@ Work Board 对子应用的唯一硬约定是：**在指定工作目录执行服�
 Docker 类参考：
 
 - [`../../webui/service.sh`](../../webui/service.sh)
+- [`../../models/Qwen3.6-35B-uncensored/service.sh`](../../models/Qwen3.6-35B-uncensored/service.sh)
 
 最小行为约定示例：
 
@@ -67,19 +72,25 @@ Docker 类参考：
 
 | 项 | 说明 |
 |----|------|
-| 端口 | 子应用对外 HTTP 端口；与 `config.json` 里 `apps[].port` **一致** |
-| 探活 | Work Board 在脚本报 running 后请求 `http://127.0.0.1:{port}{health_path}` |
-| `health_path` | 默认 `/`；需返回 **2xx/3xx**（跟随重定向） |
-| 「打开」 | 前端用当前页面的 `hostname` + 子应用 `port` 拼 `http://{host}:{port}/`（自动适配 Tailscale `100.x` / 内网 `192.168.x`） |
+| 端口 | 对外 HTTP 端口；与 `config.json` 里 `apps[]` / `models[].port` **一致** |
+| 探活 | Home Board 在脚本报 running 后请求 `http://127.0.0.1:{port}{health_path}` |
+| `health_path` | 默认 `/`；需返回 **2xx/3xx**（跟随重定向）；vLLM 常用 `/v1/models` |
+| 「打开」 | 前端用当前页面的 `hostname` + `port` 拼 `http://{host}:{port}/`（自动适配 Tailscale `100.x` / 内网 `192.168.x`） |
 
 端口冲突请避开现有占用：
 
 | 服务 | 端口 |
 |------|------|
-| Work Board | 12000 |
+| Home Board | 12000 |
 | Notes Browser | 12001 |
 | Transfer Hub | 12002 |
 | LocalWebui | 12003 |
+| Shell | 12004 |
+| MACC | 12005 |
+| Qwen3.6-35B (vLLM) | 8000 |
+| Qwen3.5-9B (vLLM) | 8002 |
+| Qwen Image (sd-server) | 7860 |
+| Sulphur3 (ComfyUI) | 8188 |
 
 #### 1.3 路径与目录布局（建议）
 
@@ -87,13 +98,15 @@ Docker 类参考：
 
 ```text
 ~/workdir/workboard/
-├── board/                 # Work Board 本应用
-├── notes_browser/         # 子应用示例
+├── board/                 # Home Board 本应用
+├── notes_browser/         # Applications 子应用
 ├── transfer_hub/
-├── webui/                 # 仅 service.sh 封装 Docker 亦可
-└── <new_app>/             # 新子应用
-    ├── service.sh         # 必须
-    ├── config.json        # 建议：内含 port，供 service.sh 读取
+├── webui/
+├── models/                # AI Models 封装
+│   └── <model_name>/
+│       └── service.sh
+└── <new_app>/
+    ├── service.sh
     └── ...
 ```
 
@@ -127,9 +140,13 @@ Docker 类参考：
       "health_path": "/"
     }
   ],
-  "order": ["notes_browser", "transfer_hub", "webui", "my_app"]
+  "order": ["notes_browser", "transfer_hub", "webui", "my_app"],
+  "models": [],
+  "models_order": []
 }
 ```
+
+模型条目字段与 `apps[]` 相同，写入 `models` / `models_order`，出现在下半区 AI Models。
 
 #### 字段说明
 
@@ -138,11 +155,12 @@ Docker 类参考：
 | `id` | 是 | 唯一 ID，API 路径 `/api/apps/{id}/...` 使用；建议 snake_case |
 | `name` | 是 | 面板显示名 |
 | `icon` | 是 | 图标名，对应 `static/icons/{icon}.svg`（不含扩展名） |
-| `port` | 是 | 子应用 HTTP 端口 |
+| `port` | 是 | HTTP 端口 |
 | `cwd` | 是 | 执行服务脚本前的工作目录（相对 `board/` 或绝对） |
 | `service_script` | 是 | 相对 `cwd` 或绝对路径，默认 `./service.sh` |
 | `health_path` | 否 | 探活路径，默认 `/` |
-| `order` | 是 | 顶层数组：图标从左到右、从上到下的显示顺序；可在 UI「设置」里改并写回 |
+| `order` | 是 | Applications 显示顺序；可在 UI「设置」里改并写回 |
+| `models_order` | 否 | AI Models 显示顺序 |
 
 修改 `config.json` 后，列表接口会重新加载；若面板进程异常旧缓存，执行 `./service.sh restart`。
 
@@ -157,9 +175,9 @@ Docker 类参考：
    - 深色底 + 青绿/蓝点缀，与现有 Notes / TransHub / LocalWebui 风格接近
    - 避免依赖外链字体或过大资源
 
-现有图标：`notes.svg`、`transhub.svg`、`webui.svg`。
+现有图标：`notes.svg`、`transhub.svg`、`webui.svg`、`shell.svg`、`macc.svg`、`qwen36.svg`、`qwen35.svg`、`qwenimage.svg`、`sulphur3.svg`。
 
-前端通过 `/static/icons/{icon}.svg` 加载；**无需改 JS**。
+前端通过 `/static/icons/{icon}.svg` 加载；**通常无需改 JS**。
 
 ---
 
@@ -182,13 +200,13 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:12004/
 
 # 3) 注册：编辑 board/config.json，追加 apps[] 项，并把 "demo" 加入 order
 
-# 4) 验证面板 API（Work Board 需在跑）
+# 4) 验证面板 API（Home Board 需在跑）
 curl -s http://127.0.0.1:12000/api/apps | python3 -m json.tool
 curl -s -X POST http://127.0.0.1:12000/api/apps/demo/start
 curl -s http://127.0.0.1:12000/api/apps/demo/status
 ```
 
-浏览器打开 Work Board → 应出现新图标；点击可「打开 / 启动 / 停止 / 状态」。
+浏览器打开 Home Board → 应出现新图标；点击可「打开 / 启动 / 停止 / 状态」。
 
 ---
 
@@ -215,10 +233,23 @@ curl -s http://127.0.0.1:12000/api/apps/demo/status
 
 ---
 
-### 7. 现有子应用一览
+### 7. 现有注册一览
+
+#### Applications
 
 | name | id | port | cwd | 备注 |
 |------|-----|------|-----|------|
 | Notes | `notes_browser` | 12001 | `../notes_browser` | FastAPI 本地进程 |
 | TransHub | `transfer_hub` | 12002 | `../transfer_hub` | FastAPI 本地进程 |
 | LocalWebui | `webui` | 12003 | `../webui` | Docker `open-webui` |
+| Shell | `shell_window` | 12004 | `../shell_window` | 本地进程 |
+| MACC | `macc` | 12005 | `../laboratory/macc` | 本地进程 |
+
+#### AI Models
+
+| name | id | port | cwd | 备注 |
+|------|-----|------|-----|------|
+| Qwen3.6-35B | `qwen36-35b-uncensored` | 8000 | `../models/Qwen3.6-35B-uncensored` | Docker vLLM；与 Sulphur 互斥 |
+| Qwen3.5-9B | `qwen35-9b-uncensored` | 8002 | `../models/Qwen3.5-9B-uncensored` | Docker vLLM |
+| Qwen Image | `qwen-image-uncensored` | 7860 | `../models/Qwen-Image-uncensored` | sd-server；与 Sulphur 互斥 |
+| Sulphur3 | `sulphur3-uncensored` | 8188 | `../models/Sulphur3-uncensored` | ComfyUI 进程；与 Qwen3.6 / Qwen Image 互斥 |

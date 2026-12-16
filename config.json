@@ -54,5 +54,49 @@
     "webui",
     "shell_window",
     "macc"
+  ],
+  "models": [
+    {
+      "id": "qwen36-35b-uncensored",
+      "name": "Qwen3.6-35B",
+      "icon": "qwen36",
+      "port": 8000,
+      "cwd": "../models/Qwen3.6-35B-uncensored",
+      "service_script": "./service.sh",
+      "health_path": "/v1/models"
+    },
+    {
+      "id": "qwen35-9b-uncensored",
+      "name": "Qwen3.5-9B",
+      "icon": "qwen35",
+      "port": 8002,
+      "cwd": "../models/Qwen3.5-9B-uncensored",
+      "service_script": "./service.sh",
+      "health_path": "/v1/models"
+    },
+    {
+      "id": "qwen-image-uncensored",
+      "name": "Qwen Image",
+      "icon": "qwenimage",
+      "port": 7860,
+      "cwd": "../models/Qwen-Image-uncensored",
+      "service_script": "./service.sh",
+      "health_path": "/v1/models"
+    },
+    {
+      "id": "sulphur3-uncensored",
+      "name": "Sulphur3",
+      "icon": "sulphur3",
+      "port": 8188,
+      "cwd": "../models/Sulphur3-uncensored",
+      "service_script": "./service.sh",
+      "health_path": "/system_stats"
+    }
+  ],
+  "models_order": [
+    "qwen36-35b-uncensored",
+    "qwen35-9b-uncensored",
+    "qwen-image-uncensored",
+    "sulphur3-uncensored"
   ]
 }

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME="Work Board"
+NAME="Home Board"
 PID_FILE=".service.pid"
 LOG_FILE="service.log"
 DEFAULT_PORT=12000

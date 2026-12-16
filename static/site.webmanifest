@@ -1,7 +1,7 @@
 {
-  "name": "Work Board",
-  "short_name": "Board",
-  "description": "子应用工作面板",
+  "name": "Home Board",
+  "short_name": "Home Board",
+  "description": "PERSONAL DASHBOARD · 子应用与 AI 模型面板",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e151c",

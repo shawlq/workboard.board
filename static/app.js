@@ -1,19 +1,27 @@
 (() => {
-  const grid = document.getElementById("app-grid");
+  const appGrid = document.getElementById("app-grid");
+  const modelGrid = document.getElementById("model-grid");
   const dropdown = document.getElementById("app-dropdown");
   const statusModal = document.getElementById("status-modal");
   const settingsModal = document.getElementById("settings-modal");
   const orderList = document.getElementById("order-list");
+  const modelsOrderList = document.getElementById("models-order-list");
 
   let apps = [];
+  let models = [];
   let selected = null;
   let dropdownOpen = false;
   let draftOrder = [];
+  let draftModelsOrder = [];
   let busy = false;
   let statusAppId = null;
   let statusPollTimer = null;
 
   const iconUrl = (icon) => `/static/icons/${icon}.svg`;
+
+  function allItems() {
+    return [...apps, ...models];
+  }
 
   function openUrlFor(app) {
     const host = window.location.hostname;
@@ -38,9 +46,9 @@
     return data;
   }
 
-  function renderGrid() {
+  function renderGridInto(grid, items) {
     grid.innerHTML = "";
-    for (const app of apps) {
+    for (const app of items) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "app-tile";
@@ -64,6 +72,11 @@
     }
   }
 
+  function renderGrids() {
+    renderGridInto(appGrid, apps);
+    renderGridInto(modelGrid, models);
+  }
+
   function escapeHtml(s) {
     return String(s)
       .replace(/&/g, "&amp;")
@@ -77,7 +90,10 @@
   }
 
   function tileFor(id) {
-    return grid.querySelector(`.app-tile[data-id="${CSS.escape(id)}"]`);
+    return (
+      appGrid.querySelector(`.app-tile[data-id="${CSS.escape(id)}"]`) ||
+      modelGrid.querySelector(`.app-tile[data-id="${CSS.escape(id)}"]`)
+    );
   }
 
   function positionDropdown(tile) {
@@ -100,17 +116,17 @@
     if (!dropdownOpen) return;
     dropdownOpen = false;
     dropdown.hidden = true;
-    grid.querySelectorAll(".app-tile.menu-open").forEach((el) => {
+    document.querySelectorAll(".app-tile.menu-open").forEach((el) => {
       el.classList.remove("menu-open");
     });
   }
 
   function showDropdown(tile, id) {
-    const app = apps.find((a) => a.id === id);
+    const app = allItems().find((a) => a.id === id);
     if (!app || !tile) return;
     selected = app;
     dropdownOpen = true;
-    grid.querySelectorAll(".app-tile.menu-open").forEach((el) => {
+    document.querySelectorAll(".app-tile.menu-open").forEach((el) => {
       el.classList.remove("menu-open");
     });
     tile.classList.add("menu-open");
@@ -140,9 +156,10 @@
   async function refresh() {
     const data = await api("/api/apps");
     apps = data.apps || [];
-    renderGrid();
+    models = data.models || [];
+    renderGrids();
     if (selected) {
-      const fresh = apps.find((a) => a.id === selected.id);
+      const fresh = allItems().find((a) => a.id === selected.id);
       if (fresh) {
         selected = fresh;
         syncMenuButtons();
@@ -220,19 +237,23 @@
     }
   });
 
-  function applyStatusToApps(st) {
-    const i = apps.findIndex((a) => a.id === st.id);
-    if (i < 0) return;
-    apps[i] = {
-      ...apps[i],
-      state: st.state,
-      lamp: st.lamp,
-      message: st.message,
-      can_start: st.can_start,
-      can_stop: st.can_stop,
+  function applyStatusToItems(st) {
+    const patch = (list) => {
+      const i = list.findIndex((a) => a.id === st.id);
+      if (i < 0) return null;
+      list[i] = {
+        ...list[i],
+        state: st.state,
+        lamp: st.lamp,
+        message: st.message,
+        can_start: st.can_start,
+        can_stop: st.can_stop,
+      };
+      return list[i];
     };
-    if (selected && selected.id === st.id) selected = apps[i];
-    renderGrid();
+    const updated = patch(apps) || patch(models);
+    if (updated && selected && selected.id === st.id) selected = updated;
+    renderGrids();
   }
 
   function formatStatusBody(st) {
@@ -264,7 +285,7 @@
     try {
       const st = await api(`/api/apps/${appId}/status`);
       if (statusAppId !== appId) return null;
-      applyStatusToApps(st);
+      applyStatusToItems(st);
       document.getElementById("status-body").textContent = formatStatusBody(st);
       return st;
     } catch (e) {
@@ -299,14 +320,20 @@
   document.getElementById("btn-settings").addEventListener("click", () => {
     hideDropdown();
     draftOrder = apps.map((a) => a.id);
-    renderOrderList();
+    draftModelsOrder = models.map((a) => a.id);
+    renderOrderList(orderList, draftOrder, apps, (next) => {
+      draftOrder = next;
+    });
+    renderOrderList(modelsOrderList, draftModelsOrder, models, (next) => {
+      draftModelsOrder = next;
+    });
     showModal(settingsModal);
   });
 
-  function renderOrderList() {
-    orderList.innerHTML = "";
-    draftOrder.forEach((id, idx) => {
-      const app = apps.find((a) => a.id === id) || { id, name: id, icon: id };
+  function renderOrderList(listEl, draft, sourceItems, onChange) {
+    listEl.innerHTML = "";
+    draft.forEach((id, idx) => {
+      const app = sourceItems.find((a) => a.id === id) || { id, name: id, icon: id };
       const li = document.createElement("li");
       li.className = "order-item";
       li.innerHTML = `
@@ -314,21 +341,23 @@
         <span class="label">${escapeHtml(app.name)}</span>
         <span class="movers">
           <button type="button" data-move="-1" ${idx === 0 ? "disabled" : ""} aria-label="上移">↑</button>
-          <button type="button" data-move="1" ${idx === draftOrder.length - 1 ? "disabled" : ""} aria-label="下移">↓</button>
+          <button type="button" data-move="1" ${idx === draft.length - 1 ? "disabled" : ""} aria-label="下移">↓</button>
         </span>
       `;
       li.querySelectorAll("[data-move]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const delta = Number(btn.dataset.move);
           const j = idx + delta;
-          if (j < 0 || j >= draftOrder.length) return;
-          const tmp = draftOrder[idx];
-          draftOrder[idx] = draftOrder[j];
-          draftOrder[j] = tmp;
-          renderOrderList();
+          if (j < 0 || j >= draft.length) return;
+          const next = draft.slice();
+          const tmp = next[idx];
+          next[idx] = next[j];
+          next[j] = tmp;
+          onChange(next);
+          renderOrderList(listEl, next, sourceItems, onChange);
         });
       });
-      orderList.appendChild(li);
+      listEl.appendChild(li);
     });
   }
 
@@ -336,10 +365,14 @@
     try {
       const data = await api("/api/order", {
         method: "PUT",
-        body: JSON.stringify({ order: draftOrder }),
+        body: JSON.stringify({
+          order: draftOrder,
+          models_order: draftModelsOrder,
+        }),
       });
       apps = data.apps || apps;
-      renderGrid();
+      models = data.models || models;
+      renderGrids();
       hideModal(settingsModal);
     } catch (e) {
       alert(`保存失败：${e.message}`);
@@ -377,7 +410,7 @@
   });
 
   refresh().catch((e) => {
-    grid.innerHTML = `<p class="lead">加载失败：${escapeHtml(e.message)}</p>`;
+    appGrid.innerHTML = `<p class="lead">加载失败：${escapeHtml(e.message)}</p>`;
   });
   setInterval(() => {
     refresh().catch(() => {});

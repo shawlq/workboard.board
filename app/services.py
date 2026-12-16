@@ -238,32 +238,42 @@ async def get_app_status(app: AppDef) -> AppStatus:
     return _compose_state(app, script, health_ok, health_msg)
 
 
+def _status_to_dict(st: AppStatus) -> dict[str, Any]:
+    return {
+        "id": st.id,
+        "name": st.name,
+        "icon": st.icon,
+        "port": st.port,
+        "state": st.state,
+        "lamp": st.lamp,
+        "message": st.message,
+        "can_start": st.can_start,
+        "can_stop": st.can_stop,
+    }
+
+
+async def _list_by_order(
+    order: list[str],
+    by_id: dict[str, AppDef],
+) -> list[dict[str, Any]]:
+    items = [by_id[i] for i in order if i in by_id]
+    statuses = await asyncio.gather(*(get_app_status(a) for a in items))
+    return [_status_to_dict(st) for st in statuses]
+
+
 async def list_apps(settings: Settings | None = None) -> list[dict[str, Any]]:
     cfg = settings or load_settings()
-    results: list[dict[str, Any]] = []
-    # Probe in parallel
-    apps = [cfg.apps_by_id[i] for i in cfg.order if i in cfg.apps_by_id]
-    statuses = await asyncio.gather(*(get_app_status(a) for a in apps))
-    for st in statuses:
-        results.append(
-            {
-                "id": st.id,
-                "name": st.name,
-                "icon": st.icon,
-                "port": st.port,
-                "state": st.state,
-                "lamp": st.lamp,
-                "message": st.message,
-                "can_start": st.can_start,
-                "can_stop": st.can_stop,
-            }
-        )
-    return results
+    return await _list_by_order(cfg.order, cfg.apps_by_id)
+
+
+async def list_models(settings: Settings | None = None) -> list[dict[str, Any]]:
+    cfg = settings or load_settings()
+    return await _list_by_order(cfg.models_order, cfg.models_by_id)
 
 
 async def detailed_status(app_id: str, settings: Settings | None = None) -> dict[str, Any]:
     cfg = settings or load_settings()
-    app = cfg.apps_by_id.get(app_id)
+    app = cfg.resolve(app_id)
     if not app:
         raise KeyError(app_id)
     st = await get_app_status(app)
@@ -284,7 +294,7 @@ async def detailed_status(app_id: str, settings: Settings | None = None) -> dict
 
 async def start_app(app_id: str, settings: Settings | None = None) -> dict[str, Any]:
     cfg = settings or load_settings()
-    app = cfg.apps_by_id.get(app_id)
+    app = cfg.resolve(app_id)
     if not app:
         raise KeyError(app_id)
 
@@ -317,7 +327,7 @@ async def start_app(app_id: str, settings: Settings | None = None) -> dict[str, 
 
 async def stop_app(app_id: str, settings: Settings | None = None) -> dict[str, Any]:
     cfg = settings or load_settings()
-    app = cfg.apps_by_id.get(app_id)
+    app = cfg.resolve(app_id)
     if not app:
         raise KeyError(app_id)
 

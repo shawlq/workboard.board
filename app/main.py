@@ -10,12 +10,13 @@ from app.config import ROOT, load_settings, save_order
 
 STATIC_DIR = ROOT / "static"
 
-app = FastAPI(title="Work Board", version="1.0.0")
+app = FastAPI(title="Home Board", version="1.0.0")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 class OrderIn(BaseModel):
-    order: list[str] = Field(..., min_length=1)
+    order: list[str] | None = Field(default=None, min_length=1)
+    models_order: list[str] | None = Field(default=None, min_length=1)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -32,14 +33,20 @@ async def favicon() -> FileResponse:
 @app.get("/api/apps")
 async def api_apps() -> dict:
     cfg = load_settings()
-    items = await services.list_apps(cfg)
-    return {"apps": items, "order": cfg.order}
+    apps = await services.list_apps(cfg)
+    models = await services.list_models(cfg)
+    return {
+        "apps": apps,
+        "order": cfg.order,
+        "models": models,
+        "models_order": cfg.models_order,
+    }
 
 
 @app.get("/api/apps/{app_id}/status")
 async def api_status(app_id: str) -> dict:
     cfg = load_settings()
-    if app_id not in cfg.apps_by_id:
+    if cfg.resolve(app_id) is None:
         raise HTTPException(status_code=404, detail=f"unknown app: {app_id}")
     return await services.detailed_status(app_id, cfg)
 
@@ -47,7 +54,7 @@ async def api_status(app_id: str) -> dict:
 @app.post("/api/apps/{app_id}/start")
 async def api_start(app_id: str) -> dict:
     cfg = load_settings()
-    if app_id not in cfg.apps_by_id:
+    if cfg.resolve(app_id) is None:
         raise HTTPException(status_code=404, detail=f"unknown app: {app_id}")
     return await services.start_app(app_id, cfg)
 
@@ -55,13 +62,22 @@ async def api_start(app_id: str) -> dict:
 @app.post("/api/apps/{app_id}/stop")
 async def api_stop(app_id: str) -> dict:
     cfg = load_settings()
-    if app_id not in cfg.apps_by_id:
+    if cfg.resolve(app_id) is None:
         raise HTTPException(status_code=404, detail=f"unknown app: {app_id}")
     return await services.stop_app(app_id, cfg)
 
 
 @app.put("/api/order")
 async def api_order(body: OrderIn) -> dict:
-    cfg = save_order(body.order)
-    items = await services.list_apps(cfg)
-    return {"ok": True, "order": cfg.order, "apps": items}
+    if body.order is None and body.models_order is None:
+        raise HTTPException(status_code=400, detail="order or models_order required")
+    cfg = save_order(body.order, body.models_order)
+    apps = await services.list_apps(cfg)
+    models = await services.list_models(cfg)
+    return {
+        "ok": True,
+        "order": cfg.order,
+        "apps": apps,
+        "models_order": cfg.models_order,
+        "models": models,
+    }
