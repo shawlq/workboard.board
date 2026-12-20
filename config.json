@@ -3,11 +3,20 @@
   "port": 12000,
   "apps": [
     {
+      "id": "resources",
+      "name": "Resources",
+      "icon": "resources",
+      "port": 12007,
+      "cwd": "../apps/resources",
+      "service_script": "./service.sh",
+      "health_path": "/"
+    },
+    {
       "id": "notes_browser",
       "name": "Notes",
       "icon": "notes",
       "port": 12001,
-      "cwd": "../notes_browser",
+      "cwd": "../apps/notes_browser",
       "service_script": "./service.sh",
       "health_path": "/"
     },
@@ -16,7 +25,7 @@
       "name": "TransHub",
       "icon": "transhub",
       "port": 12002,
-      "cwd": "../transfer_hub",
+      "cwd": "../apps/transfer_hub",
       "service_script": "./service.sh",
       "health_path": "/"
     },
@@ -25,7 +34,7 @@
       "name": "LocalWebui",
       "icon": "webui",
       "port": 12003,
-      "cwd": "../webui",
+      "cwd": "../apps/webui",
       "service_script": "./service.sh",
       "health_path": "/"
     },
@@ -34,7 +43,7 @@
       "name": "Shell",
       "icon": "shell",
       "port": 12004,
-      "cwd": "../shell_window",
+      "cwd": "../apps/shell_window",
       "service_script": "./service.sh",
       "health_path": "/"
     },
@@ -43,7 +52,16 @@
       "name": "MACC",
       "icon": "macc",
       "port": 12005,
-      "cwd": "../laboratory/macc",
+      "cwd": "../apps/laboratory/macc",
+      "service_script": "./service.sh",
+      "health_path": "/"
+    },
+    {
+      "id": "tp2v",
+      "name": "TP2V",
+      "icon": "tp2v",
+      "port": 12006,
+      "cwd": "../apps/tp2v",
       "service_script": "./service.sh",
       "health_path": "/"
     }
@@ -52,10 +70,21 @@
     "notes_browser",
     "transfer_hub",
     "webui",
+    "tp2v",
     "shell_window",
-    "macc"
+    "macc",
+    "resources"
   ],
   "models": [
+    {
+      "id": "qwen4-35b-a3b-fp8",
+      "name": "Qwen4-35B",
+      "icon": "qwen4",
+      "port": 8003,
+      "cwd": "../models/Qwen4-35B-A3B-FP8",
+      "service_script": "./service.sh",
+      "health_path": "/v1/models"
+    },
     {
       "id": "qwen36-35b-uncensored",
       "name": "Qwen3.6-35B",
@@ -84,6 +113,15 @@
       "health_path": "/v1/models"
     },
     {
+      "id": "qwen-image-edit-uncensored",
+      "name": "Qwen Image Edit",
+      "icon": "qwenimageedit",
+      "port": 7861,
+      "cwd": "../models/Qwen-Image-Edit-uncensored",
+      "service_script": "./service.sh",
+      "health_path": "/v1/models"
+    },
+    {
       "id": "sulphur3-uncensored",
       "name": "Sulphur3",
       "icon": "sulphur3",
@@ -94,9 +132,11 @@
     }
   ],
   "models_order": [
+    "qwen4-35b-a3b-fp8",
     "qwen36-35b-uncensored",
     "qwen35-9b-uncensored",
     "qwen-image-uncensored",
+    "qwen-image-edit-uncensored",
     "sulphur3-uncensored"
   ]
 }

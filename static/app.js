@@ -46,7 +46,57 @@
     return data;
   }
 
-  function renderGridInto(grid, items) {
+  function hapNative() {
+    const native = window.MyBoardNative;
+    if (native && typeof native.openApp === "function") return native;
+    return null;
+  }
+
+  function openApplication(app) {
+    const native = hapNative();
+    if (native) {
+      native.openApp(String(app.id), String(app.port));
+      return;
+    }
+    window.open(openUrlFor(app), "_blank", "noopener");
+  }
+
+  function bindTile(btn, app, isAppTile) {
+    let pressTimer = null;
+    let longPressed = false;
+    const clearPress = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+    btn.addEventListener("pointerdown", () => {
+      if (!hapNative() || !isAppTile) return;
+      longPressed = false;
+      clearPress();
+      pressTimer = setTimeout(() => {
+        longPressed = true;
+        toggleDropdown(btn, app.id);
+      }, 480);
+    });
+    btn.addEventListener("pointerup", clearPress);
+    btn.addEventListener("pointercancel", clearPress);
+    btn.addEventListener("pointerleave", clearPress);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (longPressed) {
+        longPressed = false;
+        return;
+      }
+      if (hapNative() && isAppTile) {
+        openApplication(app);
+        return;
+      }
+      toggleDropdown(btn, app.id);
+    });
+  }
+
+  function renderGridInto(grid, items, isAppTile) {
     grid.innerHTML = "";
     for (const app of items) {
       const btn = document.createElement("button");
@@ -64,17 +114,14 @@
         </span>
         <span class="app-name">${escapeHtml(app.name)}</span>
       `;
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleDropdown(btn, app.id);
-      });
+      bindTile(btn, app, isAppTile);
       grid.appendChild(btn);
     }
   }
 
   function renderGrids() {
-    renderGridInto(appGrid, apps);
-    renderGridInto(modelGrid, models);
+    renderGridInto(appGrid, apps, true);
+    renderGridInto(modelGrid, models, false);
   }
 
   function escapeHtml(s) {
@@ -173,11 +220,16 @@
 
   function showModal(el) {
     el.hidden = false;
+    document.body.classList.add("modal-open");
+    el.scrollTop = 0;
   }
 
   function hideModal(el) {
     el.hidden = true;
     if (el === statusModal) stopStatusPoll();
+    if (statusModal.hidden && settingsModal.hidden) {
+      document.body.classList.remove("modal-open");
+    }
   }
 
   function syncMenuButtons() {
@@ -195,7 +247,7 @@
 
   document.getElementById("act-open").addEventListener("click", () => {
     if (!selected) return;
-    window.open(openUrlFor(selected), "_blank", "noopener");
+    openApplication(selected);
     hideDropdown();
   });
 

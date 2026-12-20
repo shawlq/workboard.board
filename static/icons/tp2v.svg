@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="8" y="10" width="48" height="44" rx="12" fill="#243048" stroke="#7dd3c0" stroke-width="2"/>
+  <rect x="16" y="18" width="18" height="14" rx="3" fill="#3a5168" stroke="#9ae6d4" stroke-width="1.5"/>
+  <path d="M34 24h10l6 5v6l-6 5H34V24z" fill="#7dd3c0"/>
+  <text x="32" y="48" text-anchor="middle" fill="#e8f1f4" font-size="11" font-family="Sora, DM Sans, system-ui, sans-serif" font-weight="700" letter-spacing="0.04em">TP2V</text>
+</svg>

@@ -9,11 +9,12 @@
 | [`../config.json`](../config.json) | `apps` / `models` 注册表与显示顺序 |
 | [`../static/icons/`](../static/icons/) | SVG 图标 |
 | [`../app/services.py`](../app/services.py) | 调用 `service.sh` 与 HTTP 探活 |
-| `~/workdir/workboard/<app>/` | 子应用落盘目录 |
+| `~/workdir/workboard/apps/<app>/` | 子应用落盘目录 |
+| [`../../apps/resources/`](../../apps/resources/) | Resources 资源面板（`:12007`） |
 | `~/workdir/workboard/models/<name>/` | 模型目录（`service.sh` + `start.sh` 等） |
 | `~/workdir/workboard/models/comm/` | 模型公共脚本（`lib.sh`、mode 切换等） |
 
-Home Board 自身监听 **12000**，不代理子应用 / 模型流量，只负责管控与跳转。上半区 Applications、下半区 AI Models。
+Home Board 自身监听 **12000**，不代理子应用 / 模型流量，只负责管控与跳转。首页为 Applications、再下为 AI Models。本机与 Windows 资源详情由独立应用 Resources（`:12007`）提供，点击图标后打开。
 
 ---
 
@@ -52,12 +53,12 @@ Home Board 对子应用 / 模型的唯一硬约定是：**在指定工作目录�
 
 参考实现（进程 + pidfile + 端口探测）：
 
-- [`../../notes_browser/service.sh`](../../notes_browser/service.sh)
-- [`../../transfer_hub/service.sh`](../../transfer_hub/service.sh)
+- [`../../apps/notes_browser/service.sh`](../../apps/notes_browser/service.sh)
+- [`../../apps/transfer_hub/service.sh`](../../apps/transfer_hub/service.sh)
 
 Docker 类参考：
 
-- [`../../webui/service.sh`](../../webui/service.sh)
+- [`../../apps/webui/service.sh`](../../apps/webui/service.sh)
 - [`../../models/Qwen3.6-35B-uncensored/service.sh`](../../models/Qwen3.6-35B-uncensored/service.sh)
 
 最小行为约定示例：
@@ -82,14 +83,19 @@ Docker 类参考：
 | 服务 | 端口 |
 |------|------|
 | Home Board | 12000 |
+| Resources | 12007 |
 | Notes Browser | 12001 |
 | Transfer Hub | 12002 |
 | LocalWebui | 12003 |
 | Shell | 12004 |
 | MACC | 12005 |
+| TP2V | 12006 |
 | Qwen3.6-35B (vLLM) | 8000 |
 | Qwen3.5-9B (vLLM) | 8002 |
+| Qwen4-35B-A3B-FP8 (vLLM) | 8003 |
 | Qwen Image (sd-server) | 7860 |
+| Qwen Image Edit (sd-server) | 7861 |
+| Image gateway (WebUI 固定入口) | 7862 |
 | Sulphur3 (ComfyUI) | 8188 |
 
 #### 1.3 路径与目录布局（建议）
@@ -99,18 +105,21 @@ Docker 类参考：
 ```text
 ~/workdir/workboard/
 ├── board/                 # Home Board 本应用
-├── notes_browser/         # Applications 子应用
-├── transfer_hub/
-├── webui/
+├── apps/                  # Applications 子应用
+│   ├── resources/
+│   ├── notes_browser/
+│   ├── transfer_hub/
+│   ├── webui/
+│   └── <new_app>/
+│       └── service.sh
 ├── models/                # AI Models 封装
 │   └── <model_name>/
 │       └── service.sh
-└── <new_app>/
-    ├── service.sh
-    └── ...
+├── notes/
+└── tools/
 ```
 
-`board/config.json` 中 `cwd` 推荐写成相对 `board/` 的路径，例如 `"../my_app"`；也支持绝对路径与 `~`。
+`board/config.json` 中 `cwd` 推荐写成相对 `board/` 的路径，例如 `"../apps/my_app"`；也支持绝对路径与 `~`。
 
 #### 1.4 其它建议（非必须）
 
@@ -135,7 +144,7 @@ Docker 类参考：
       "name": "MyApp",
       "icon": "my_app",
       "port": 12004,
-      "cwd": "../my_app",
+      "cwd": "../apps/my_app",
       "service_script": "./service.sh",
       "health_path": "/"
     }
@@ -175,7 +184,7 @@ Docker 类参考：
    - 深色底 + 青绿/蓝点缀，与现有 Notes / TransHub / LocalWebui 风格接近
    - 避免依赖外链字体或过大资源
 
-现有图标：`notes.svg`、`transhub.svg`、`webui.svg`、`shell.svg`、`macc.svg`、`qwen36.svg`、`qwen35.svg`、`qwenimage.svg`、`sulphur3.svg`。
+现有图标：`resources.svg`、`notes.svg`、`transhub.svg`、`webui.svg`、`shell.svg`、`macc.svg`、`qwen4.svg`、`qwen36.svg`、`qwen35.svg`、`qwenimage.svg`、`qwenimageedit.svg`、`sulphur3.svg`。
 
 前端通过 `/static/icons/{icon}.svg` 加载；**通常无需改 JS**。
 
@@ -187,12 +196,12 @@ Docker 类参考：
 
 ```bash
 # 1) 准备子应用目录与 service.sh（可从 notes_browser 复制后改 NAME/PORT）
-mkdir -p ~/workdir/workboard/demo
+mkdir -p ~/workdir/workboard/apps/demo
 # ... 实现 service.sh / 业务服务 ...
-chmod +x ~/workdir/workboard/demo/service.sh
-~/workdir/workboard/demo/service.sh status   # 期望 stopped, exit 1
-~/workdir/workboard/demo/service.sh start
-~/workdir/workboard/demo/service.sh status   # 期望 running, exit 0
+chmod +x ~/workdir/workboard/apps/demo/service.sh
+~/workdir/workboard/apps/demo/service.sh status   # 期望 stopped, exit 1
+~/workdir/workboard/apps/demo/service.sh start
+~/workdir/workboard/apps/demo/service.sh status   # 期望 running, exit 0
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:12004/
 
 # 2) 图标
@@ -229,7 +238,7 @@ curl -s http://127.0.0.1:12000/api/apps/demo/status
 | `port` 与真实监听不一致 | 绿灯变红或打开错误地址 | 对齐 config 与服务配置 |
 | 缺少 `icons/{icon}.svg` | 图标裂图 | 补 SVG 或改 `icon` 名 |
 | `id` 重复或未进 `order` | 覆盖/不显示 | 保证唯一并写入 `order` |
-| `cwd` 指错目录 | start 失败 | 用相对 `board/` 的 `../xxx` 或绝对路径 |
+| `cwd` 指错目录 | start 失败 | 用相对 `board/` 的 `../apps/xxx` 或绝对路径 |
 
 ---
 
@@ -239,17 +248,21 @@ curl -s http://127.0.0.1:12000/api/apps/demo/status
 
 | name | id | port | cwd | 备注 |
 |------|-----|------|-----|------|
-| Notes | `notes_browser` | 12001 | `../notes_browser` | FastAPI 本地进程 |
-| TransHub | `transfer_hub` | 12002 | `../transfer_hub` | FastAPI 本地进程 |
-| LocalWebui | `webui` | 12003 | `../webui` | Docker `open-webui` |
-| Shell | `shell_window` | 12004 | `../shell_window` | 本地进程 |
-| MACC | `macc` | 12005 | `../laboratory/macc` | 本地进程 |
+| Resources | `resources` | 12007 | `../apps/resources` | 本机 CPU / GPU / 内存 / Windows 监控 |
+| Notes | `notes_browser` | 12001 | `../apps/notes_browser` | FastAPI 本地进程 |
+| TransHub | `transfer_hub` | 12002 | `../apps/transfer_hub` | FastAPI 本地进程 |
+| LocalWebui | `webui` | 12003 | `../apps/webui` | Docker `open-webui` |
+| Shell | `shell_window` | 12004 | `../apps/shell_window` | 本地进程 |
+| MACC | `macc` | 12005 | `../apps/laboratory/macc` | 本地进程 |
+| TP2V | `tp2v` | 12006 | `../apps/tp2v` | FastAPI；依赖 Sulphur3 ComfyUI |
 
 #### AI Models
 
 | name | id | port | cwd | 备注 |
 |------|-----|------|-----|------|
-| Qwen3.6-35B | `qwen36-35b-uncensored` | 8000 | `../models/Qwen3.6-35B-uncensored` | Docker vLLM；与 Sulphur 互斥 |
+| Qwen4-35B | `qwen4-35b-a3b-fp8` | 8003 | `../models/Qwen4-35B-A3B-FP8` | Docker vLLM FP8；与 Qwen3.6 / Sulphur 互斥 |
+| Qwen3.6-35B | `qwen36-35b-uncensored` | 8000 | `../models/Qwen3.6-35B-uncensored` | Docker vLLM；与 Sulphur / Qwen4 互斥 |
 | Qwen3.5-9B | `qwen35-9b-uncensored` | 8002 | `../models/Qwen3.5-9B-uncensored` | Docker vLLM |
-| Qwen Image | `qwen-image-uncensored` | 7860 | `../models/Qwen-Image-uncensored` | sd-server；与 Sulphur 互斥 |
-| Sulphur3 | `sulphur3-uncensored` | 8188 | `../models/Sulphur3-uncensored` | ComfyUI 进程；与 Qwen3.6 / Qwen Image 互斥 |
+| Qwen Image | `qwen-image-uncensored` | 7860 | `../models/Qwen-Image-uncensored` | sd-server；与 Sulphur / Qwen Image Edit 互斥 |
+| Qwen Image Edit | `qwen-image-edit-uncensored` | 7861 | `../models/Qwen-Image-Edit-uncensored` | sd-server Qwen-Image-Edit-2511 GGUF；与 Qwen Image / Sulphur 互斥 |
+| Sulphur3 | `sulphur3-uncensored` | 8188 | `../models/Sulphur3-uncensored` | ComfyUI 进程；与 Qwen3.6 / Qwen4 / Qwen Image / Qwen Image Edit 互斥 |
