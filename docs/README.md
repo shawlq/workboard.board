@@ -90,6 +90,9 @@ Docker 类参考：
 | Shell | 12004 |
 | MACC | 12005 |
 | TP2V | 12006 |
+| LiveAI | 12008（手机语音用 HTTPS 12443） |
+| Multica | 12009 |
+| DevHub | 12010 |
 | Qwen3.6-35B (vLLM) | 8000 |
 | Qwen3.5-9B (vLLM) | 8002 |
 | Qwen4-35B-A3B-FP8 (vLLM) | 8003 |
@@ -184,7 +187,7 @@ Docker 类参考：
    - 深色底 + 青绿/蓝点缀，与现有 Notes / TransHub / LocalWebui 风格接近
    - 避免依赖外链字体或过大资源
 
-现有图标：`resources.svg`、`notes.svg`、`transhub.svg`、`webui.svg`、`shell.svg`、`macc.svg`、`qwen4.svg`、`qwen36.svg`、`qwen35.svg`、`qwenimage.svg`、`qwenimageedit.svg`、`sulphur3.svg`。
+现有图标：`resources.svg`、`notes.svg`、`transhub.svg`、`webui.svg`、`shell.svg`、`macc.svg`、`tp2v.svg`、`liveai.svg`、`multica.svg`、`dev_hub.svg`、`qwen4.svg`、`qwen36.svg`、`qwen35.svg`、`qwenimage.svg`、`qwenimageedit.svg`、`sulphur3.svg`。
 
 前端通过 `/static/icons/{icon}.svg` 加载；**通常无需改 JS**。
 
@@ -255,6 +258,9 @@ curl -s http://127.0.0.1:12000/api/apps/demo/status
 | Shell | `shell_window` | 12004 | `../apps/shell_window` | 本地进程 |
 | MACC | `macc` | 12005 | `../apps/laboratory/macc` | 本地进程 |
 | TP2V | `tp2v` | 12006 | `../apps/tp2v` | FastAPI；依赖 Sulphur3 ComfyUI |
+| LiveAI | `live_ai` | 12008 | `../apps/live-ai` | 赛博小雅语音数字人；依赖已启动的聊天模型。Board 打开 HTTP 12008；手机语音需 HTTPS 12443 |
+| Multica | `multica` | 12009 | `../apps/multica` | Docker Compose 自托管；前端 12009，后端本机 8080 |
+| DevHub | `dev_hub` | 12010 | `../apps/dev_hub` | AI 开发任务面板：Idea / Kanban / Archive |
 
 #### AI Models
 

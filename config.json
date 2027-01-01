@@ -64,6 +64,33 @@
       "cwd": "../apps/tp2v",
       "service_script": "./service.sh",
       "health_path": "/"
+    },
+    {
+      "id": "live_ai",
+      "name": "LiveAI",
+      "icon": "liveai",
+      "port": 12008,
+      "cwd": "../apps/live-ai",
+      "service_script": "./service.sh",
+      "health_path": "/"
+    },
+    {
+      "id": "multica",
+      "name": "Multica",
+      "icon": "multica",
+      "port": 12009,
+      "cwd": "../apps/multica",
+      "service_script": "./service.sh",
+      "health_path": "/"
+    },
+    {
+      "id": "dev_hub",
+      "name": "DevHub",
+      "icon": "dev_hub",
+      "port": 12010,
+      "cwd": "../apps/dev_hub",
+      "service_script": "./service.sh",
+      "health_path": "/"
     }
   ],
   "order": [
@@ -71,6 +98,9 @@
     "transfer_hub",
     "webui",
     "tp2v",
+    "live_ai",
+    "multica",
+    "dev_hub",
     "shell_window",
     "macc",
     "resources"

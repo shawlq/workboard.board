@@ -35,7 +35,7 @@ chmod +x run.sh service.sh
 | `*.service_script` | 支持 `start\|stop\|status` 的脚本 |
 | `*.health_path` | HTTP 探活路径，默认 `/` |
 
-默认 Applications：Resources / Notes / TransHub / LocalWebui / Shell / MACC / TP2V。
+默认 Applications：Resources / Notes / TransHub / LocalWebui / Shell / MACC / TP2V / LiveAI / Multica / DevHub。
 
 默认 AI Models：Qwen4-35B (`:8003`) / Qwen3.6-35B (`:8000`) / Qwen3.5-9B (`:8002`) / Qwen Image (`:7860`) / Qwen Image Edit (`:7861`) / Sulphur3 (`:8188`)。
 
